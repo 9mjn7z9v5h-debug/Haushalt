@@ -521,7 +521,7 @@ V.essen=()=>{
   '<div class="mg card"><span></span>'+SLOT.map(([,l])=>'<span class="mh">'+l+'</span>').join('')+days.map(ds=>{const d=pd(ds);return'<div class="md'+(ds===TODAY?' td':'')+'"><span>'+WD[wd(d)]+'</span><b>'+d.getDate()+'.</b></div>'+SLOT.map(([s,l])=>{const x=S.meals[ds+'_'+s],has=x&&str(x.t);return'<button class="ms'+(has?' f':'')+'" data-act="meal" data-id="'+s+'" data-d="'+ds+'" aria-label="'+esc(l+', '+fdl(ds)+(has?': '+x.t:' – planen'))+'">'+(has?esc(x.t):'+')+'</button>'}).join('')}).join('')+'</div>'+
   (offers.length?'<p class="hint">Im Angebot laut Einkaufsliste: '+offers.map(x=>esc(x.n+' ('+x.mk+(num(x.pr)?', '+eur(num(x.pr)):'')+')')).join(', ')+'</p>':'')+
   '<div class="sh sec"><h3>Rezepte & Ideen</h3><button class="btn" data-act="nrec">+ Rezept</button></div><div class="chips">'+[['alle','Alle'],['fav','Lieblingsrezepte'],['idea','Ideen für nächste Woche']].map(([v,l])=>'<button class="'+(ui.rf===v?'on':'')+'" data-act="rf" data-id="'+v+'">'+l+'</button>').join('')+'</div>'+
-  (rec.length?'<div class="list mt">'+rec.map(([id,r])=>{const n=str(r.ing).split('\n').filter(s=>s.trim()).length;return'<div class="row"><button class="star'+(r.fav?' on':'')+'" data-act="fav" data-id="'+esc(id)+'" aria-label="'+esc(r.t)+(r.fav?' – Lieblingsrezept':' als Lieblingsrezept markieren')+'">'+STAR+'</button><button class="rb" data-act="erec" data-id="'+esc(id)+'"><b>'+esc(r.t)+'</b><small>'+(n?n+(n>1?' Zutaten':' Zutat'):'ohne Zutatenliste')+(r.idea?' · Idee für nächste Woche':'')+'</small></button></div>'}).join('')+'</div>':'<p class="empty">Noch keine Rezepte. Beim Planen einer Mahlzeit „Als Rezept speichern“ ankreuzen oder hier eins anlegen.</p>');
+  (rec.length?'<div class="list mt">'+rec.map(([id,r])=>{const n=str(r.ing).split('\n').filter(s=>s.trim()).length;return'<div class="row"><button class="star'+(r.fav?' on':'')+'" data-act="fav" data-id="'+esc(id)+'" aria-label="'+esc(r.t)+(r.fav?' – Lieblingsrezept':' als Lieblingsrezept markieren')+'">'+STAR+'</button><button class="rb" data-act="erec" data-id="'+esc(id)+'"><b>'+esc(r.t)+'</b><small>'+(n?n+(n>1?' Zutaten':' Zutat'):'ohne Zutatenliste')+(r.idea?' · Idee für nächste Woche':'')+(r.src==='claude'?' · von Claude':'')+'</small></button></div>'}).join('')+'</div>':'<p class="empty">Noch keine Rezepte. Beim Planen einer Mahlzeit „Als Rezept speichern“ ankreuzen oder hier eins anlegen.</p>');
 };
 V.budget=()=>{
   const c=cfg(),mo=ui.bm,f=pd(mo+'-01'),L=Object.entries(S.spend).filter(([,x])=>x&&str(x.d).slice(0,7)===mo).sort((a,b)=>a[1].d<b[1].d?1:a[1].d>b[1].d?-1:0);
@@ -646,7 +646,8 @@ function recipeSheet(id){
   '<label class="f">Zutaten (eine pro Zeile)<textarea name="ing">'+esc(r?r.ing:'')+'</textarea></label><label class="f">Zubereitung / Notiz<textarea name="note">'+esc(r?r.note:'')+'</textarea></label>'+
   '<label class="cb"><input type="checkbox" name="fav"'+(r&&r.fav?' checked':'')+'> Lieblingsrezept</label><label class="cb"><input type="checkbox" name="idea"'+(r&&r.idea?' checked':'')+'> Idee für nächste Woche</label>'+
   '<div class="fa"><button class="btn">Speichern</button><button type="button" class="btn gh" data-x="ing">Zutaten → Einkaufsliste</button>'+(r?DELB:'')+'</div></form>',(p,f)=>{
-    f.onsubmit=e=>{e.preventDefault();put('recipes',id,{t:f.t.value.trim(),ing:f.ing.value.trim(),note:f.note.value.trim(),fav:f.fav.checked,idea:f.idea.checked});close()};
+    p.querySelectorAll('textarea').forEach(a=>{const g=()=>{a.style.height='auto';a.style.height=(a.scrollHeight+2)+'px'};a.addEventListener('input',g);g()});
+    f.onsubmit=e=>{e.preventDefault();put('recipes',id,{t:f.t.value.trim(),ing:f.ing.value.trim(),note:f.note.value.trim(),fav:f.fav.checked,idea:f.idea.checked,src:r&&r.src});close()};
     p.querySelector('[data-x=ing]').onclick=()=>toast(ingToShop(f.ing.value));
     bindDel(p,'recipes',id,'Rezept gelöscht')});
 }
@@ -765,8 +766,28 @@ function seedTasks(){
   if(!S.tasks.t21)put('tasks','t21',{t:'Backofen reinigen',f:'m',next:nm,who:'p1',done:{}});
   if(!S.tasks.t22)put('tasks','t22',{t:'Fenster putzen',f:'q',next:iso(addM(pd(TODAY),3)),who:'both',done:{}});
 }
+/* Rezepte von Claude: liegen in rezepte.json im GitHub-Repo und werden einmalig in die Datenbank übernommen */
+let pulling=false,pulledAt=0;
+function pullRecipes(){
+  if(!DB||RO||DENY||mode!=='live'||pulling||Date.now()-pulledAt<20000)return;
+  pulling=true;pulledAt=Date.now();
+  fetch('rezepte.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!DB||mode!=='live')return;
+    const L=j&&Array.isArray(j.rezepte)?j.rezepte:[],imp=Object.assign({},(S.config.imp||{}).ids||{}),neu=[];
+    L.forEach(r=>{
+      const id=str(r&&r.id).replace(/[^A-Za-z0-9_-]/g,'').slice(0,60);
+      if(!id||imp[id]||!str(r.t).trim())return;
+      const k='c_'+id;
+      if(!S.recipes[k])put('recipes',k,{t:str(r.t).trim(),ing:str(r.ing).trim(),note:str(r.note).trim(),fav:false,idea:!!r.idea,src:'claude'});
+      imp[id]=Date.now();neu.push(str(r.t).trim());
+    });
+    if(neu.length){put('config','imp',{ids:imp});toast(neu.length>1?neu.length+' neue Rezepte im Essensplan':'Neues Rezept im Essensplan: '+neu[0])}
+  }).catch(()=>{}).then(()=>{pulling=false});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullRecipes()});
 function firstRun(){
   if(seeded)return;seeded=true;
+  pullRecipes();
   if(S.config.main)return;
   put('config','main',{p1:{name:'Izo',color:SW[0]},p2:{name:'Selina',color:SW[1]},budget:0});
   if(!Object.keys(S.tasks).length)seedTasks();

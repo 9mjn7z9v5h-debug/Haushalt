@@ -11,6 +11,8 @@ self.addEventListener('fetch', e => {
   // Datenbank und Anmeldung nie über den Zwischenspeicher leiten
   if (u.hostname.endsWith('googleapis.com') && u.hostname !== 'fonts.googleapis.com') return;
   if (u.hostname.includes('firebase')) return;
+  // Rezepte von Claude immer frisch vom Server holen
+  if (u.pathname.endsWith('/rezepte.json')) return;
   e.respondWith(
     fetch(r).then(res => {
       if (res && (res.ok || res.type === 'opaque')) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); }
