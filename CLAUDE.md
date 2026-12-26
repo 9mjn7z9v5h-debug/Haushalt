@@ -28,6 +28,6 @@ Eigene, von der Haushalts-App getrennte Seite: https://9mjn7z9v5h-debug.github.i
 Regeln:
 
 1. **Das Repo ist öffentlich.** Nie Beträge, Anteile, Stückzahlen, Kaufkurse oder Namen eintragen, auch nicht in Commit-Texten. Die Gewichte für die Simulation stehen nur in der geplanten Aufgabe.
-2. Vor jedem Commit `python3 depot/pruefen.py` ausführen. Nur committen, wenn „Alles in Ordnung.“ erscheint.
+2. Daten nur über `python3 depot/eintragen.py` eintragen (Anleitung steht oben in der Datei), nicht von Hand. Vor jedem Commit `python3 depot/pruefen.py` ausführen, nur committen, wenn „Alles in Ordnung.“ erscheint.
 3. `index.html` enthält nur die Darstellung und wird von den Aufgaben nicht geändert. Dateien außerhalb von `depot/` gehören zur Haushalts-App und bleiben unberührt.
 4. Auf `main` pushen. Bei einem Konflikt `git pull --rebase` und noch einmal pushen, nie mit `--force`.
