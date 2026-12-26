@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Prüft die Daten von Depot-News vor jedem Commit. Diese Seite ist öffentlich: keine Beträge, keine Anteile, keine Namen."""
+import datetime as d, json, pathlib, re, sys
+H, F = pathlib.Path(__file__).parent, []
+AKTIEN = "Anthropic Pfizer Metaplanet Palantir UiPath StoneCo Bayer Evotec Daikin Markt".split() + ["SFC Energy"]
+PRIVAT = re.compile(r"\b(dein|deine[nmrs]?|du|dich|dir|izo|stückzahl|einstand\w*)\b", re.I)
+def lade(n):
+    try: return json.loads((H / n).read_text("utf-8"))
+    except Exception as e: F.append(f"{n}: {e}"); return {}
+def zeit(n, x):
+    try: assert d.datetime.fromisoformat(x["lauf"]).tzinfo
+    except Exception: F.append(f"{n}: lauf fehlt oder hat keine Zeitzone")
+def tag(n, t):
+    try: assert d.date.fromisoformat(t) <= d.date.today() + d.timedelta(days=1)
+    except Exception: F.append(f"{n}: Datum {t!r} ist ungültig")
+def text(n, x, felder):
+    for f in felder:
+        if not isinstance(x.get(f), str) or not x[f].strip(): F.append(f"{n}: Feld {f} fehlt bei {x}")
+    for v in x.values():
+        if isinstance(v, str) and PRIVAT.search(v): F.append(f"{n}: persönliche Angabe in {v!r}")
+    if not str(x.get("url", "")).startswith("https://"): F.append(f"{n}: url muss mit https:// beginnen")
+n = lade("news.json"); zeit("news.json", n)
+for m in n.get("meldungen", []):
+    text("news.json", m, ["datum", "aktie", "titel", "warum", "wirkung", "quelle", "url"]); tag("news.json", m.get("datum"))
+    if m.get("aktie") not in AKTIEN: F.append(f"news.json: unbekannte Aktie {m.get('aktie')!r}")
+    if m.get("wirkung") not in ("gut", "schlecht", "gemischt", "neutral"): F.append(f"news.json: Wirkung {m.get('wirkung')!r}")
+    if set(m) - {"datum", "aktie", "titel", "warum", "wirkung", "quelle", "url"}: F.append(f"news.json: unerlaubtes Feld in {sorted(m)}")
+if not 1 <= len(n.get("meldungen", [])) <= 90: F.append("news.json: es sollen 1 bis 90 Meldungen sein, älteste löschen")
+a = lade("ausbrueche.json"); zeit("ausbrueche.json", a)
+if PRIVAT.search(a.get("satz", "")): F.append("ausbrueche.json: persönliche Angabe in satz")
+for t in a.get("treffer", []):
+    text("ausbrueche.json", t, ["name", "grund", "vorsicht", "quelle", "url"])
+    for f in ("monat", "jahr"):
+        if f in t and not isinstance(t[f], (int, float)): F.append(f"ausbrueche.json: {f} muss eine Zahl sein")
+k = lade("kurse.json"); zeit("kurse.json", k)
+for w in k.get("werte", []):
+    r = w.get("kurse", []); tg = [x[0] for x in r]
+    if tg != sorted(set(tg)): F.append(f"kurse.json: {w.get('id')} ist nicht nach Datum sortiert oder hat doppelte Tage")
+    for x, y in zip(r, r[1:]):
+        if not (isinstance(y[1], (int, float)) and y[1] > 0): F.append(f"kurse.json: {w.get('id')} {y}")
+        elif abs(y[1] / x[1] - 1) > .45: F.append(f"kurse.json: {w.get('id')} springt am {y[0]} um {y[1] / x[1] - 1:+.0%}, bitte Kurs prüfen")
+s = lade("simulation.json"); zeit("simulation.json", s)
+if "gewichte" in json.dumps(s): F.append("simulation.json: Gewichte gehören nicht in die öffentliche Seite")
+for w in s.get("werte", []):
+    if len(w["faecher"]["50"]) != 53 or abs(sum(w["verteilung"]) - 100) > 1: F.append(f"simulation.json: {w['id']} ist unvollständig")
+print("\n".join(F) if F else "Alles in Ordnung."); sys.exit(bool(F))

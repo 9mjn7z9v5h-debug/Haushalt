@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1433">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Depot-News">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Depot-News</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+/* Ablauf: Daten kommen aus news.json, ausbrueche.json, kurse.json und simulation.json. Diese Datei enthält nur die Darstellung. */
+:root{color-scheme:dark;--bg:#0b1433;--fl:#131f49;--fl2:#1c2a5e;--li:#2b3a70;--ink:#f3f5ff;--le:#b4bfe6;--kurs:#7185ff;--gut:#27aeb3;--gemischt:#d9a514;--schlecht:#e9503a;--neutral:#7185ff;--gelb:#f7e463}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.gr{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0}
+h2{font-size:clamp(24px,6vw,32px)}
+h3{font-size:19px}
+p{margin:0}
+a{color:#a9b6ff}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.w{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.le{color:var(--le)}.kl{font-size:14px}
+.tn{font-variant-numeric:tabular-nums}
+.ka{background:var(--fl);border-radius:18px;padding:16px;margin-top:14px}
+.zw{display:grid;gap:14px;margin-top:14px}
+@media(min-width:760px){.zw{grid-template-columns:1fr 1fr}.zw>.ka{margin-top:0}}
+.zw>.ka{margin-top:0}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Red Hat Text",system-ui,sans-serif;font-size:13px;fill:var(--le)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:0 16px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--li);background:none;border-radius:22px;min-height:44px;padding:0 16px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pu{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;flex:none}
+.gut{background:var(--gut)}.gemischt{background:var(--gemischt)}.schlecht{background:var(--schlecht)}.neutral{background:var(--neutral)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:14px;color:var(--le)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:6px}
+header h1{font-size:clamp(30px,8vw,42px)}
+#stand{margin-top:5px;font-size:14px}
+#tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;background:#101a40;border-top:1px solid var(--li);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs div{display:flex;max-width:620px;margin:auto}
+#tabs a{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;color:var(--le);text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap;letter-spacing:-.01em}
+@media(max-width:380px){#tabs a{font-size:12px;letter-spacing:-.03em}}
+#tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs a[aria-current]{color:var(--gelb)}
+
+#top{display:block;color:inherit;text-decoration:none;background:var(--fl2)}
+#top b{display:block;margin-top:6px;font:800 clamp(24px,6.6vw,34px)/1.12 "Red Hat Display",sans-serif}
+#top p{margin-top:8px;color:#d3daf6}
+.kz{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kz .gr{font-size:clamp(32px,9vw,46px);margin-top:4px}
+.kz .ch{font-weight:700;text-align:right}
+#kc{touch-action:pan-y;margin-top:10px}
+#km{min-height:68px;margin-top:8px;font-size:15px}
+#mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:759px){#mini button:last-child:nth-child(odd){grid-column:1/-1}}
+@media(min-width:760px){#mini{grid-template-columns:repeat(5,1fr)}}
+#mini button{border:2px solid transparent;background:var(--fl);border-radius:16px;padding:12px;text-align:left}
+#mini button[aria-pressed=true]{border-color:var(--ink)}
+#mini b{display:block;font-size:15px;line-height:1.2}
+#mini svg{height:44px;margin:8px 0 6px}
+#mini span{font-size:14px;color:var(--le)}
+
+#lage{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:4px;margin-top:14px;border-radius:16px;overflow:hidden}
+#lage button{border:0;min-height:72px;padding:10px;text-align:left;background:var(--fl);display:flex;flex-direction:column;justify-content:space-between}
+#lage b{font-size:15px;line-height:1.15}
+#lage span{font-size:13px;display:flex;align-items:center}
+#lage [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#suche{width:100%;min-height:46px;border-radius:23px;border:1px solid var(--li);background:var(--fl);padding:0 18px;font-size:16px;margin-top:12px}
+.tag{margin:26px 0 0;padding-bottom:6px;border-bottom:1px solid var(--li)}
+.me{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--li)}
+.me .wi{font-size:14px;color:var(--le);display:flex;align-items:center;margin-top:3px}
+.me p{margin-top:4px;color:var(--le);font-size:15px}
+.me a{font-size:14px;display:inline-block;padding:6px 0}
+@media(min-width:760px){.me{grid-template-columns:150px minmax(0,1fr)}}
+
+.tr .bz{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;align-items:center;gap:8px;font-size:14px;margin-top:8px}
+.tr .bz i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--kurs);min-width:2px}
+.tr .bz+.bz i{background:#46549c}
+.tr .bz b{text-align:right}
+.tr p{margin-top:10px;font-size:15px}
+.tr a{font-size:14px;display:inline-block;padding:8px 0 0}
+
+#zg{font-size:clamp(26px,8.6vw,60px);margin-top:6px;white-space:nowrap}
+#abs{border:0;background:var(--gelb);color:#0b1433;font-weight:700;border-radius:24px;min-height:48px;padding:0 22px;margin-top:14px}
+.pf{fill:none;stroke:#93a2f5;stroke-width:1;opacity:.5}
+.lauf .pf{stroke-dasharray:1;stroke-dashoffset:1;animation:zug 2.6s ease-out forwards}
+.lauf .bd{opacity:0;animation:da .9s 1.9s forwards}
+@keyframes zug{to{stroke-dashoffset:0}}@keyframes da{to{opacity:1}}
+.ri{display:grid;grid-template-columns:128px minmax(0,1fr) 46px;align-items:center;gap:10px;margin-top:11px;font-size:15px}
+.ri i{display:block;height:18px;border-radius:0 4px 4px 0;background:var(--schlecht);min-width:2px}
+.ri b{text-align:right}
+footer{font-size:14px;padding-top:26px;padding-bottom:20px}
+</style>
+</head>
+<body>
+<header class="w"><h1>Depot-News</h1><p id="stand" class="le" role="status">Lade …</p></header>
+
+<main id="heute" class="w">
+  <a id="top" class="ka" target="_blank" rel="noopener" hidden></a>
+  <section class="ka" id="kk">
+    <div class="kz"><div><h3 id="kn">Kurse</h3><div class="gr tn" id="kp"></div></div><div class="ch tn" id="kv"></div></div>
+    <div id="kc"></div>
+    <p id="km" class="le"></p>
+  </section>
+  <div id="mini"></div>
+  <section class="ka">
+    <h3>Gute und schlechte Nachrichten</h3>
+    <p class="le kl">Meldungen der letzten 14 Tage</p>
+    <div id="st" style="margin-top:12px"></div>
+    <div class="leg"><span><i class="pu gut"></i>gut</span><span><i class="pu gemischt"></i>gemischt</span><span><i class="pu neutral"></i>neutral</span><span><i class="pu schlecht"></i>schlecht</span></div>
+  </section>
+</main>
+
+<main id="news" class="w" hidden>
+  <div id="lage" aria-label="Nach Aktie filtern"></div>
+  <input id="suche" type="search" placeholder="News durchsuchen" aria-label="News durchsuchen">
+  <div id="liste"></div>
+</main>
+
+<main id="ausbrueche" class="w" hidden>
+  <h2 id="as" style="margin-top:14px"></h2>
+  <p class="le" style="margin-top:6px">Trefferliste nach festen Regeln, keine Empfehlung. Viele Ausbrüche scheitern.</p>
+  <div class="zw" id="al"></div>
+</main>
+
+<main id="zeitmaschine" class="w" hidden>
+  <div class="chips" id="zc" aria-label="Wert wählen"></div>
+  <section class="ka">
+    <h3 id="zn"></h3>
+    <div class="gr tn" id="zg"></div>
+    <p class="le" id="zt" style="margin-top:6px"></p>
+    <div id="zf" style="margin-top:14px"></div>
+    <div class="leg"><span><i class="pu" style="background:#5b6ce0"></i>mittlere Hälfte</span><span><i class="pu" style="background:#33428f"></i>9 von 10 Durchläufen</span><span><i class="pu" style="background:#fff"></i>Mitte</span><span><i class="pu" style="background:#93a2f5"></i>24 Beispiele</span></div>
+    <button id="abs">Noch einmal abspielen</button>
+  </section>
+  <div class="zw">
+    <section class="ka"><h3>Wo die 10.000 Durchläufe landen</h3><p class="le kl">Anteil je Ergebnis nach einem Jahr</p><div id="zh" style="margin-top:12px"></div></section>
+    <section class="ka"><h3>Gefahr, mehr als 20 % zu verlieren</h3><p class="le kl">Anteil der Durchläufe nach einem Jahr</p><div id="zr"></div></section>
+  </div>
+  <p class="le kl" id="zi" style="margin-top:16px"></p>
+</main>
+
+<footer class="w le">Automatisch gesammelt, Fehler sind möglich. Keine Anlageberatung. Die Texte schreibt Claude, und Claude stammt von Anthropic: Meldungen zur Anthropic-Aktie also besonders kritisch lesen.</footer>
+
+<nav id="tabs" aria-label="Ansichten"><div>
+  <a href="#heute"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>Heute</a>
+  <a href="#news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>News</a>
+  <a href="#ausbrueche"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4M15.500 7.500L19 4l3.500 3.500"/></svg>Ausbrüche</a>
+  <a href="#zeitmaschine"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>Time Maschine</a>
+</div></nav>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ARTEN=['gut','gemischt','neutral','schlecht'],art=w=>ARTEN.includes(w)?w:'neutral';
+const FARBE={gut:'#27aeb3',gemischt:'#d9a514',neutral:'#7185ff',schlecht:'#e9503a'};
+const AKTIEN=['Anthropic','Pfizer','Metaplanet','Palantir','UiPath','StoneCo','Bayer','Evotec','SFC Energy','Daikin','Markt'];
+const VIEWS=['heute','news','ausbrueche','zeitmaschine'];
+const D={news:null,ausbrueche:null,kurse:null,simulation:null},S={wert:'anthropic',aktie:'',q:'',sim:'depot'};
+let geladen=0;
+const tag=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+const TG=864e5,f0=new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}),f1=new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}),f2=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const kurz=d=>d.getDate()+'.'+(d.getMonth()+1)+'.',lang=d=>d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+const pz=(v,f)=>(v>0?'+':v<0?'−':'')+(f||f0).format(Math.abs(v))+' %';
+const preis=(v,e)=>(v>=400?f0:e==='Yen'?f0:f2).format(v)+' '+e;
+const link=n=>/^https:\/\//.test(n.url||'')?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.quelle||'Quelle')}</a>`:'';
+const stufen=(a,b,n)=>{const r=(b-a)/n||1,p=Math.pow(10,Math.floor(Math.log10(r))),s=[1,2,5,10].map(x=>x*p).find(x=>x>=r),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)o.push(v);return o};
+const reihe=w=>{const e=tag(w.kurse[w.kurse.length-1][0]);return w.kurse.map(k=>({t:tag(k[0]),d:k[0],v:k[1]})).filter(k=>e-k.t<=92*TG)};
+const monat=r=>{const e=r[r.length-1],z=new Date(e.t);z.setMonth(z.getMonth()-1);const a=[...r].reverse().find(k=>k.t<=z)||r[0];return{a,p:(e.v/a.v-1)*100}};
+const sicht=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'heute';
+
+/* Heute */
+function top1(){
+  const m=(D.news.meldungen||[]).find(n=>art(n.wirkung)!=='neutral')||D.news.meldungen[0],a=$('#top');if(!m)return;
+  a.hidden=false;a.href=/^https:\/\//.test(m.url)?m.url:'#news';
+  a.innerHTML=`<span class="kl" style="display:flex;align-items:center"><i class="pu ${art(m.wirkung)}"></i>${esc(m.aktie)}, ${esc(kurz(tag(m.datum)))}</span><b>${esc(m.titel)}</b><p>${esc(m.warum)}</p>`;
+}
+function kurs(){
+  const w=D.kurse.werte.find(x=>x.id===S.wert)||D.kurse.werte[0],r=reihe(w),c=$('#kc'),W=c.clientWidth||340,H=W>600?270:215,u=24,re=4,l=r[r.length-1],m=monat(r);
+  $('#kn').textContent=w.name;
+  const zeig=(k,n)=>{
+    $('#kp').textContent=preis(k.v,w.einheit);
+    $('#kv').innerHTML=k===l?`${m.p>=0?'▲':'▼'} ${esc(pz(m.p))}<br><span class="le kl" style="font-weight:400">seit ${esc(kurz(m.a.t))}</span>`:`<span class="le kl" style="font-weight:400">${esc(lang(k.t))}</span>`;
+    $('#km').innerHTML=n?`<span style="display:flex;align-items:center;color:var(--ink);font-weight:700"><i class="pu ${art(n.wirkung)}"></i>${esc(n.titel)}</span>${esc(n.warum)}`:`${w.zusatz?esc(w.zusatz)+'. ':''}Schlusskurse bis ${esc(kurz(l.t))}${N.length?' Die Punkte sind Nachrichten, zum Lesen darauf tippen.':''}`;
+  };
+  const t0=+r[0].t,t1=+l.t,vs=r.map(k=>k.v),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.1||1,a=lo-pad,b=hi+pad;
+  const X=t=>re+4+(t-t0)/(t1-t0||1)*(W-2*re-12),Y=v=>10+(b-v)/(b-a)*(H-u-14);
+  const N=(D.news?D.news.meldungen:[]).filter(n=>n.aktie===w.name).map(n=>{const t=+tag(n.datum),k=[...r].reverse().find(x=>+x.t<=t);return k&&t-k.t<=4*TG&&t>=t0?{n,k}:null}).filter(Boolean);
+  const eins={};N.forEach(x=>{const o=eins[x.k.d];if(!o||(art(o.n.wirkung)==='neutral'&&art(x.n.wirkung)!=='neutral'))eins[x.k.d]=x});
+  const pf=r.map((k,i)=>(i?'L':'M')+X(+k.t).toFixed(1)+' '+Y(k.v).toFixed(1)).join('');
+  const ys=stufen(a,b,3),n=W>600?6:4,xs=Array.from({length:n},(_,i)=>new Date(t0+(t1-t0)*i/(n-1)));
+  c.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Kursverlauf ${esc(w.name)}"><defs><linearGradient id="vl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7185ff" stop-opacity=".45"/><stop offset="1" stop-color="#7185ff" stop-opacity="0"/></linearGradient></defs>
+  ${ys.map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2b3a70"/><text x="0" y="${Y(v)-5}">${esc((w.einheit==='Yen'||v>=100||v%1===0?f0:f1).format(v))}</text>`).join('')}
+  ${xs.map((d,i)=>`<text x="${X(+d)}" y="${H-4}" text-anchor="${i?i===n-1?'end':'middle':'start'}">${esc(kurz(d))}</text>`).join('')}
+  <path d="${pf}L${X(t1)} ${H-u}L${X(t0)} ${H-u}Z" fill="url(#vl)"/><path d="${pf}" fill="none" stroke="#7185ff" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/>
+  <line id="fk" y1="6" y2="${H-u}" stroke="#f3f5ff" stroke-dasharray="3 4" visibility="hidden"/>
+  ${Object.values(eins).map(x=>`<circle cx="${X(+x.k.t)}" cy="${Y(x.k.v)}" r="6" fill="${FARBE[art(x.n.wirkung)]}" stroke="#131f49" stroke-width="2"/>`).join('')}
+  <circle id="fp" r="7" fill="#f3f5ff" stroke="#131f49" stroke-width="2" visibility="hidden"/></svg>`;
+  zeig(l);
+  c.onpointerdown=c.onpointermove=e=>{
+    if(e.type==='pointermove'&&e.pointerType==='mouse'&&!e.buttons&&0)return;
+    const x=e.clientX-c.getBoundingClientRect().left;let k=r[0];r.forEach(p=>{if(Math.abs(X(+p.t)-x)<Math.abs(X(+k.t)-x))k=p});
+    const nah=Object.values(eins).filter(p=>Math.abs(X(+p.k.t)-x)<14).sort((p,q)=>Math.abs(X(+p.k.t)-x)-Math.abs(X(+q.k.t)-x))[0];if(nah)k=nah.k;
+    const fk=$('#fk'),fp=$('#fp');fk.setAttribute('x1',X(+k.t));fk.setAttribute('x2',X(+k.t));fp.setAttribute('cx',X(+k.t));fp.setAttribute('cy',Y(k.v));
+    fk.setAttribute('visibility','visible');fp.setAttribute('visibility','visible');zeig(k,nah&&nah.n);
+  };
+  c.onpointerleave=e=>{if(e.pointerType==='mouse'){$('#fk').setAttribute('visibility','hidden');$('#fp').setAttribute('visibility','hidden');zeig(l)}};
+}
+function mini(){
+  $('#mini').innerHTML=D.kurse.werte.filter(w=>w.anzeigen!==false).map(w=>{
+    const r=reihe(w),m=monat(r),vs=r.map(k=>k.v),lo=Math.min(...vs),hi=Math.max(...vs),t0=+r[0].t,t1=+r[r.length-1].t;
+    const p=r.map((k,i)=>(i?'L':'M')+((k.t-t0)/(t1-t0||1)*140).toFixed(1)+' '+(3+(hi-k.v)/(hi-lo||1)*38).toFixed(1)).join('');
+    return `<button data-w="${esc(w.id)}" aria-pressed="${w.id===S.wert}"><b>${esc(w.name)}</b><svg viewBox="0 0 140 44" preserveAspectRatio="none" aria-hidden="true"><path d="${p}" fill="none" stroke="#7185ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><strong class="tn">${m.p>=0?'▲':'▼'} ${esc(pz(m.p))}</strong><br><span>seit ${esc(kurz(m.a.t))}</span></button>`}).join('');
+}
+function stimmung(){
+  const c=$('#st'),W=c.clientWidth||340,H=190,h=new Date();h.setHours(0,0,0,0);
+  const t=Array.from({length:14},(_,i)=>{const d=new Date(h);d.setDate(d.getDate()-13+i);return{d,z:{}}});
+  D.news.meldungen.forEach(n=>{const d=+tag(n.datum),x=t.find(q=>+q.d===d);if(x)x.z[art(n.wirkung)]=(x.z[art(n.wirkung)]||0)+1});
+  const max=Math.max(4,...t.map(x=>ARTEN.reduce((s,a)=>s+(x.z[a]||0),0))),b=W/14,e=(H-26)/max,br=Math.min(b-4,34);
+  c.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Meldungen je Tag nach Wirkung"><line x1="0" x2="${W}" y1="${H-24}" y2="${H-24}" stroke="#2b3a70"/>${t.map((x,i)=>{let y=H-24,s=0;const X=i*b+(b-br)/2;
+    const r=['schlecht','neutral','gemischt','gut'].map(a=>{const n=x.z[a]||0;if(!n)return'';y-=n*e;s+=n;return`<rect x="${X}" y="${y+2}" width="${br}" height="${n*e-2}" rx="3" fill="${FARBE[a]}"/>`}).join('');
+    return r+(s?`<text x="${X+br/2}" y="${y-4}" text-anchor="middle" style="fill:#f3f5ff">${s}</text>`:'')+(i%3===1?`<text x="${X+br/2}" y="${H-5}" text-anchor="middle">${esc(kurz(x.d))}</text>`:'')}).join('')}</svg>`;
+}
+
+/* News */
+function lage(){
+  $('#lage').innerHTML=AKTIEN.map(n=>{const m=D.news.meldungen.filter(x=>x.aktie===n),t=m.filter(x=>x.datum===m[0].datum),k=m[0]?art((t.find(x=>art(x.wirkung)!=='neutral')||m[0]).wirkung):'';
+    return `<button data-a="${esc(n)}" aria-pressed="${S.aktie===n}"><b>${esc(n)}</b><span>${k?`<i class="pu ${k}"></i>${k}, ${m.length}`:'keine News'}</span></button>`}).join('');
+}
+function liste(){
+  const q=S.q.trim().toLowerCase(),r=D.news.meldungen.filter(n=>(!S.aktie||n.aktie===S.aktie)&&(!q||[n.aktie,n.titel,n.warum,n.quelle].join(' ').toLowerCase().includes(q)));let l='';
+  $('#liste').innerHTML=r.map(n=>(n.datum!==l?`<h3 class="tag">${esc(lang(tag(l=n.datum)))}</h3>`:'')+`<article class="me"><div><b>${esc(n.aktie)}</b><div class="wi"><i class="pu ${art(n.wirkung)}"></i>${art(n.wirkung)}</div></div><div><b>${esc(n.titel)}</b><p>${esc(n.warum)}</p>${link(n)}</div></article>`).join('')||`<p class="le" style="padding:28px 0">${S.aktie&&!q?'Zu '+esc(S.aktie)+' liegt gerade keine Meldung vor.':'Keine Meldung passt zur Suche.'}</p>`;
+  $$('#lage [data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===S.aktie));
+}
+
+/* Ausbrüche */
+function ausb(){
+  const t=[...D.ausbrueche.treffer].sort((a,b)=>(b.monat||-1)-(a.monat||-1)),max=Math.max(1,...t.map(x=>Math.max(x.monat||0,x.jahr||0)));
+  $('#as').textContent=D.ausbrueche.satz||'Aktien auf neuem 52-Wochen-Hoch';
+  const bz=(l,v)=>typeof v==='number'?`<div class="bz"><span class="le">${l}</span><i style="width:${Math.max(0,v)/max*100}%"></i><b class="tn">${esc(pz(v))}</b></div>`:'';
+  $('#al').innerHTML=t.map(x=>`<section class="ka tr"><h3>${esc(x.name)}</h3>${bz('1 Monat',x.monat)}${bz('1 Jahr',x.jahr)}<p>${esc(x.grund)}</p><p class="le"><b style="color:var(--ink)">Vorsicht:</b> ${esc(x.vorsicht)}</p>${link(x)}</section>`).join('')||'<p class="le">Heute kein überzeugender Ausbruch.</p>';
+}
+
+/* Time Maschine */
+function zeit(spiel){
+  const s=D.simulation,w=s.werte.find(x=>x.id===S.sim)||s.werte[0],F=w.faecher,q=k=>F[k];
+  $('#zc').innerHTML=s.werte.map(x=>`<button data-s="${esc(x.id)}" aria-pressed="${x===w}">${esc(x.name)}</button>`).join('');
+  $('#zn').textContent=w.name+' in einem Jahr';
+  $('#zg').textContent=pz(q('5')[52])+' bis '+pz(q('95')[52]);
+  $('#zt').textContent=`Dort landen 9 von 10 Durchläufen. In der Mitte steht ${pz(q('50')[52])}.`;
+  const c=$('#zf'),W=c.clientWidth||340,H=W>600?380:290,L=46,u=24,hi=Math.max(...q('95'))*1.12+4,lo=Math.min(...q('5'))*1.05-4;
+  const X=i=>L+i/52*(W-L-2),Y=v=>8+(hi-v)/(hi-lo)*(H-u-12),P=(a,f)=>a.map((v,i)=>(i?'L':'M')+X(i*(f||1)).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  const band=(a,b)=>P(q(b))+[...q(a)].map((v,i)=>[v,i]).reverse().map(([v,i])=>'L'+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')+'Z';
+  c.innerHTML=`<svg class="${spiel?'lauf':''}" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Mögliche Entwicklung über ein Jahr"><defs><clipPath id="cl"><rect x="${L}" y="4" width="${W-L}" height="${H-u-6}"/></clipPath></defs>
+  <g class="bd"><path d="${band('5','95')}" fill="#33428f" opacity=".75"/><path d="${band('25','75')}" fill="#5b6ce0" opacity=".7"/></g>
+  ${stufen(lo,hi,5).map(v=>`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<1e-6?'#f3f5ff':'#2b3a70'}" stroke-opacity="${Math.abs(v)<1e-6?.7:.8}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${esc(Math.abs(v)<1e-6?'heute':pz(v))}</text>`).join('')}
+  <g clip-path="url(#cl)">${w.pfade.map((p,i)=>`<path class="pf" pathLength="1" style="animation-delay:${i*35}ms" d="${P(p,2)}"/>`).join('')}</g>
+  <path class="bd" d="${P(q('50'))}" fill="none" stroke="#fff" stroke-width="2.500"/>
+  ${[0,13,26,39,52].map((i,j)=>`<text x="${X(i)}" y="${H-4}" text-anchor="${j?j===4?'end':'middle':'start'}">${j?j===4?'1 Jahr':j*3+' Mon.':''}</text>`).join('')}</svg>`;
+  const n=['unter −60','−60 bis −40','−40 bis −20','−20 bis 0','0 bis +20','+20 bis +40','+40 bis +60','+60 bis +100','über +100'],m=Math.max(...w.verteilung);
+  $('#zh').innerHTML=w.verteilung.map((v,i)=>`<div class="ri" style="grid-template-columns:112px minmax(0,1fr) 46px;margin-top:7px;font-size:14px"><span class="le tn">${n[i]} %</span><i style="width:${v/m*100}%;height:16px;background:${i<4?'var(--schlecht)':'var(--gut)'}"></i><b class="tn">${v>0&&v<.5?'<1':f0.format(v)} %</b></div>`).join('');
+  $('#zr').innerHTML=[...s.werte].sort((a,b)=>b.verlust20-a.verlust20).map(x=>`<div class="ri"><span${x===w?' style="font-weight:700"':' class="le"'}>${esc(x.name)}</span><i style="width:${x.verlust20}%"></i><b class="tn">${x.verlust20} %</b></div>`).join('');
+  const st=s.stand||{},alt=Object.values(st).sort()[0];
+  $('#zi').textContent=`Risikorechnung, keine Vorhersage. Sie würfelt echte Wochen des letzten Jahres neu zusammen und nimmt an, dass Kurse im Schnitt weder steigen noch fallen. Die Mitte liegt trotzdem im Minus: Nach 50 % Verlust braucht es 100 % Gewinn, um wieder am Anfang zu sein. Anthropic ist erst seit dem 19. November an der Börse und schwankte seitdem extrem, das Risiko wirkt deshalb eher zu hoch.${alt?' Die Kurse reichen je nach Wert bis '+kurz(tag(alt))+' oder später.':''} Für die ETFs stehen ähnliche US-Fonds.`;
+}
+
+function kopf(){
+  const d={heute:D.news,news:D.news,ausbrueche:D.ausbrueche,zeitmaschine:D.simulation}[sicht()];if(!d)return;
+  const t=new Date(d.lauf),h=(Date.now()-t)/36e5,z=sicht()==='zeitmaschine'?100:30;
+  $('#stand').textContent='Aktualisiert '+t.toLocaleString('de-DE',{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr'+(h>z?'. Seitdem kein neuer Lauf, bitte den Agenten prüfen.':'');
+}
+function zeichne(spiel){
+  const v=sicht();
+  if(v==='heute'){if(D.news){top1();stimmung()}if(D.kurse){kurs();mini()}}
+  if(v==='news'&&D.news){lage();liste()}
+  if(v==='ausbrueche'&&D.ausbrueche)ausb();
+  if(v==='zeitmaschine'&&D.simulation)zeit(spiel);
+  kopf();
+}
+function wechsel(){
+  const v=sicht();VIEWS.forEach(i=>document.getElementById(i).hidden=i!==v);
+  $$('#tabs a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);zeichne(true);
+}
+async function lade(){
+  geladen=Date.now();
+  const r=await Promise.all(Object.keys(D).map(k=>fetch(k+'.json',{cache:'no-store'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{D[k]=j;return 1}).catch(()=>0)));
+  if(D.news)D.news.meldungen=[...D.news.meldungen].map((m,i)=>[m,i]).sort((a,b)=>a[0].datum<b[0].datum?1:a[0].datum>b[0].datum?-1:a[1]-b[1]).map(x=>x[0]);
+  zeichne(false);
+  if(r.includes(0))$('#stand').textContent='Einige Daten konnten nicht geladen werden. Prüfe die Verbindung und öffne die App noch einmal.';
+}
+$('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){S.wert=b.dataset.w;kurs();mini();$('#kk').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+$('#lage').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){S.aktie=S.aktie===b.dataset.a?'':b.dataset.a;liste()}});
+$('#suche').addEventListener('input',e=>{S.q=e.target.value;if(D.news)liste()});
+$('#zc').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){const x=$('#zc').scrollLeft;S.sim=b.dataset.s;zeit(true);$('#zc').scrollLeft=x}});
+$('#abs').addEventListener('click',()=>D.simulation&&zeit(true));
+addEventListener('hashchange',wechsel);
+let br=innerWidth;addEventListener('resize',()=>{if(innerWidth!==br){br=innerWidth;zeichne(false)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-geladen>3e5)lade()});
+wechsel();lade();
+}
+</script>
+</body>
+</html>
