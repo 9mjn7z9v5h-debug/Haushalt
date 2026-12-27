@@ -8,9 +8,9 @@
   python3 depot/eintragen.py aktien < neu.json             Liste geänderter Aktien, nur id und die neuen Felder; null löscht ein Feld
 
 Felder einer Aktie in aktien.json: id, name, preis, einheit ($, € oder Yen), preisvom, tief und hoch (52 Wochen), stand (Datum der
-Kennzahlen), gewinn (Mrd., letzte 12 Monate), kgv, kgv_erwartet, dividende (Prozent), analysten (Anzahl), urteil (stark kaufen, kaufen,
+Kennzahlen), gewinn (Mrd., letzte 12 Monate, Verlust mit Minus), umsatz_plus und gewinn_plus (Veränderung zum Vorjahr in Prozent), kgv, kgv_erwartet, dividende (Prozent), analysten (Anzahl), urteil (stark kaufen, kaufen,
 halten, verkaufen: Meinung der Analysten), ziel (mittleres Kursziel), termin, dafuer und dagegen (je 1 bis 3 kurze Fakten), quelle, url.
-Die Einteilung nach Risiko rechnet die Seite selbst aus.
+Die Einteilung nach Risiko rechnet die Seite selbst aus, die Abstimmung in Prozent macht stimmen.py.
 """
 import datetime as d, json, pathlib, re, subprocess, sys
 from zoneinfo import ZoneInfo

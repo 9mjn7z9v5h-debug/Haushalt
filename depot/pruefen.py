@@ -50,13 +50,18 @@ for x in ak.get("aktien", []):
     for f in ("preisvom", "stand"): tag(wer, x.get(f))
     if not all(isinstance(x.get(f), (int, float)) for f in ("preis", "tief", "hoch", "gewinn")): F.append(f"{wer}: preis, tief, hoch und gewinn müssen Zahlen sein")
     elif not 0 < x["tief"] * .97 <= x["preis"] <= x["hoch"] * 1.03: F.append(f"{wer}: Preis liegt nicht zwischen Tief und Hoch")
-    for f in ("kgv", "kgv_erwartet", "dividende", "analysten", "ziel"):
+    for f in ("kgv", "kgv_erwartet", "dividende", "analysten", "ziel", "umsatz_plus", "gewinn_plus"):
         if f in x and not isinstance(x[f], (int, float)): F.append(f"{wer}: {f} muss eine Zahl sein")
     if x.get("urteil", "halten") not in ("stark kaufen", "kaufen", "halten", "verkaufen", "stark verkaufen"): F.append(f"{wer}: Urteil {x['urteil']!r}")
     for f in ("dafuer", "dagegen"):
         l = x.get(f)
         if not (isinstance(l, list) and 1 <= len(l) <= 3 and all(isinstance(t, str) and 0 < len(t) <= 130 for t in l)): F.append(f"{wer}: {f} braucht 1 bis 3 kurze Sätze")
         elif any(PRIVAT.search(t) for t in l): F.append(f"{wer}: persönliche Angabe in {f}")
+st = lade("stimmen.json"); zeit("stimmen.json", st)
+for x in st.get("aktien", []):
+    v = [y for y in x["stimmen"].values() if y is not None]
+    if x["id"] not in {y.get("id") for y in ak.get("aktien", [])}: F.append(f"stimmen.json: {x['id']} fehlt in aktien.json, bitte stimmen.py neu ausführen")
+    if len(x["stimmen"]) != len(st["fragen"]) or x["prozent"] != (round(sum(v) / len(v) * 100) if len(v) >= 6 else None): F.append(f"stimmen.json: {x['id']} ist falsch gezählt")
 s = lade("simulation.json"); zeit("simulation.json", s)
 if "gewichte" in json.dumps(s): F.append("simulation.json: Gewichte gehören nicht in die öffentliche Seite")
 for w in s.get("werte", []):

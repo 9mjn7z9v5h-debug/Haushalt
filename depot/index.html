@@ -16,7 +16,7 @@
 <title>Depot-News</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
 <style>
-/* Ablauf: Daten kommen aus news.json, ausbrueche.json, kurse.json, simulation.json und aktien.json. Diese Datei enthält nur die Darstellung. */
+/* Ablauf: Daten kommen aus news.json, ausbrueche.json, kurse.json, simulation.json, aktien.json und stimmen.json. Diese Datei enthält nur die Darstellung. */
 :root{color-scheme:dark;--bg:#0b1433;--fl:#16224f;--li:#26356b;--ink:#f3f5ff;--le:#b4bfe6;--kurs:#7185ff;--gut:#27aeb3;--gemischt:#d9a514;--schlecht:#e9503a;--neutral:#7185ff;--gelb:#f7e463;--rand:20px;--dis:"Red Hat Display",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -84,11 +84,24 @@ header .w{display:flex;align-items:center;gap:6px;min-height:68px;padding-top:8p
 .gt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .gt span{white-space:nowrap}
 .gi{font-size:15px;color:var(--le);margin-top:4px}
-.al a{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:14px;align-items:center;min-height:59px;border-bottom:1px solid var(--li);color:inherit;text-decoration:none}
+.al a{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:center;min-height:59px;border-bottom:1px solid var(--li);color:inherit;text-decoration:none}
 .al b{display:block;line-height:1.25}
 .al small{font-size:14px;color:var(--le)}
 .sp{position:relative;display:block;height:6px;border-radius:3px;background:#34458a}
 .sp i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);border:2px solid var(--bg)}
+/* Abstimmung: grün dafür, rot dagegen */
+.ab2{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:10px;align-items:center}
+.ab2 strong{text-align:right;font-size:17px}
+.bk{display:flex;gap:2px;height:8px}
+.bk i{border-radius:2px;background:var(--schlecht)}
+.bk i:first-child{background:var(--gut)}
+#ks .bk{height:14px;margin-top:10px}
+#ks .bk i{border-radius:3px}
+#ks p{margin-top:8px}
+#ks details{border-bottom:1px solid var(--li)}
+.st{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:5px 0}
+.st .ic{width:22px;height:22px;stroke-width:2.600}
+.st .auf{color:var(--gut)}.st .ab{color:var(--schlecht)}.st .nix{color:#7f8cc0}
 #kb{margin-top:20px}
 #kb .sp{height:8px;margin:0 7px}
 #kb .sp i{width:18px;height:18px;margin:-9px 0 0 -9px}
@@ -178,17 +191,18 @@ footer{font-size:13px;padding-top:30px;padding-bottom:20px}
   <div id="kc"></div>
   <p id="km"></p>
   <div id="kb" class="tn"></div>
+  <div id="ks"></div>
   <div id="kf"></div>
   <h2 id="knt">Nachrichten</h2>
   <div class="li" id="kn"></div>
 </div></main>
 
 <main id="v-aktien" class="w" hidden>
-  <p class="le" style="margin-top:12px">Der Punkt zeigt, wo der Kurs zwischen Jahrestief (links) und Jahreshoch (rechts) steht. Antippen zeigt Dafür und Dagegen.</p>
+  <p class="le" style="margin-top:12px">Zehn feste Fragen stimmen über jede Aktie ab. Die Zahl zeigt, wie viel Prozent dafür sind. Sie ist keine Gewinnchance und kein Rat zum Kauf.</p>
   <div id="ag"></div>
   <div class="li" style="margin-top:22px;border-top:1px solid var(--li)" id="ax">
     <details><summary style="grid-template-columns:minmax(0,1fr) 16px"><b>Fünf Fragen vor Kauf oder Verkauf</b><svg class="ic pf" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></summary><div class="tx" style="padding-left:0"><ol class="fr"><li>Kann ich jahrelang auf das Geld verzichten?</li><li>Wie viel meines Depots steckt danach in einer einzigen Aktie?</li><li>Verstehe ich, womit die Firma Geld verdient?</li><li>Was müsste passieren, damit ich meine Meinung ändere?</li><li>Entscheide ich nach Fakten, oder weil der Kurs gerade stark steigt oder fällt?</li></ol></div></details>
-    <details><summary style="grid-template-columns:minmax(0,1fr) 16px"><b>So wird eingeteilt</b><svg class="ic pf" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></summary><p class="tx" style="padding-left:0">Eine feste Regel teilt ein, kein Gefühl. Ruhiger: Die Firma macht Gewinn, zahlt Dividende, und zwischen Jahrestief und Jahreshoch liegen weniger als 50 %. Schwankt stärker: Gewinn und bis 120 %. Hohes Risiko: Verlust oder mehr als 120 %. Unter 5 $ gilt in den USA als Penny Stock, in Deutschland meist unter 1 €. Auch ruhigere Aktien können stark fallen.</p></details>
+    <details><summary style="grid-template-columns:minmax(0,1fr) 16px"><b>So wird eingeteilt</b><svg class="ic pf" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></summary><p class="tx" style="padding-left:0">Die Abstimmung: Zehn Fragen zu Gewinn, Wachstum, Bewertung, Dividende, Schwankung, Kurs, Analysten und Nachrichten zählen gleich viel. Fehlt eine Zahl, enthält sich die Frage. Alle Zahlen schauen zurück, deshalb kann auch eine Aktie mit 90 % fallen. Die Gruppen folgen ebenfalls einer festen Regel. Ruhiger: Die Firma macht Gewinn, zahlt Dividende, und zwischen Jahrestief und Jahreshoch liegen weniger als 50 %. Schwankt stärker: Gewinn und bis 120 %. Hohes Risiko: Verlust oder mehr als 120 %. Unter 5 $ gilt in den USA als Penny Stock, in Deutschland meist unter 1 €. Auch ruhigere Aktien können stark fallen.</p></details>
   </div>
 </main>
 
@@ -235,7 +249,7 @@ const ARTEN=['gut','gemischt','neutral','schlecht'],art=w=>ARTEN.includes(w)?w:'
 const FARBE={gut:'#27aeb3',gemischt:'#d9a514',neutral:'#7185ff',schlecht:'#e9503a'};
 const AKTIEN=['Anthropic','Pfizer','Metaplanet','Markt','Palantir','UiPath','StoneCo','Bayer','Evotec','SFC Energy','Daikin'];
 const TITEL={heute:'Depot-News',aktien:'Aktien',news:'News',ausbrueche:'Ausbrüche',zeitmaschine:'Time Maschine'};
-const D={news:null,aktien:null,ausbrueche:null,kurse:null,simulation:null},S={aktie:'',sim:'depot'},POS={};
+const D={news:null,aktien:null,stimmen:null,ausbrueche:null,kurse:null,simulation:null},S={aktie:'',sim:'depot'},POS={};
 let geladen=0,offline=false,jetzt='',von='heute';
 const tag=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
 const TG=864e5,f0=new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}),f1=new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}),f2=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -258,6 +272,8 @@ const checks=()=>(D.aktien?D.aktien.aktien:[]).map(c=>{
   const w=D.kurse&&D.kurse.werte.find(x=>x.id===c.id);if(!w)return c;
   const v=w.kurse.map(k=>k[1]),l=w.kurse[w.kurse.length-1],n=l[0]>=c.preisvom;
   return{...c,preis:n?l[1]:c.preis,preisvom:n?l[0]:c.preisvom,tief:Math.min(c.tief,...v),hoch:Math.max(c.hoch,...v)}});
+const stimme=id=>D.stimmen&&D.stimmen.aktien.find(x=>x.id===id&&x.prozent!=null);
+const balken=p=>`<span class="bk" aria-hidden="true">${p?`<i style="flex:${p}"></i>`:'<i style="flex:0"></i>'}${p<100?`<i style="flex:${100-p}"></i>`:''}</span>`;
 const check=()=>checks().find(c=>'#aktie-'+c.id===location.hash);
 const lage=c=>Math.max(0,Math.min(100,(c.preis-c.tief)/(c.hoch-c.tief||1)*100));
 const PENNY={'$':5,'€':4.5,Yen:750};
@@ -279,13 +295,18 @@ function heute(){
 
 /* Aktien nach Risiko */
 function aktien(){
-  const a=checks().sort((x,y)=>x.hoch/x.tief-y.hoch/y.tief),p=D.aktien.penny;
-  $('#ag').innerHTML=GRUPPEN.map(([g,n,t])=>{const l=a.filter(c=>gruppe(c)===g);return l.length?`<div class="gt"><h2>${n}</h2></div><p class="gi">${g==='penny'?esc(p.text)+' '+link(p):t}</p><div class="al">${l.map(c=>`<a href="#aktie-${esc(c.id)}"><span><b>${esc(c.name)}</b><small class="tn">${esc(preis(c.preis,c.einheit))} am ${esc(kurz(tag(c.preisvom)))}</small></span><span class="sp" role="img" aria-label="${f0.format(lage(c))} % zwischen Jahrestief und Jahreshoch"><i style="left:${lage(c)}%"></i></span></a>`).join('')}</div>`:''}).join('');
+  const z=c=>(stimme(c.id)||{prozent:-1}).prozent,a=checks().sort((x,y)=>z(y)-z(x)||x.name.localeCompare(y.name,'de')),p=D.aktien.penny;
+  $('#ag').innerHTML=GRUPPEN.map(([g,n,t])=>{const l=a.filter(c=>gruppe(c)===g);return l.length?`<div class="gt"><h2>${n}</h2></div><p class="gi">${g==='penny'?esc(p.text)+' '+link(p):t}</p><div class="al">${l.map(c=>`<a href="#aktie-${esc(c.id)}"><span><b>${esc(c.name)}</b><small class="tn">${esc(preis(c.preis,c.einheit))} am ${esc(kurz(tag(c.preisvom)))}</small></span>${z(c)<0?'<span class="le kl" style="text-align:right">zu wenige Zahlen</span>':`<span class="ab2">${balken(z(c))}<strong class="tn">${z(c)} %</strong></span>`}</a>`).join('')}</div>`:''}).join('');
 }
 
 /* Einzelne Aktie */
 function fakten(c){
-  $('#kb').innerHTML=$('#kf').innerHTML='';if(!c)return;
+  $('#kb').innerHTML=$('#kf').innerHTML=$('#ks').innerHTML='';if(!c)return;
+  const s=stimme(c.id);
+  if(s){
+    const vor=s.verlauf.length>1?s.verlauf[s.verlauf.length-2][1]:null,I=[['ab','M5 12h14'],['auf','M12 5v14M5 12h14']];
+    $('#ks').innerHTML=`<h2>${s.prozent} % dafür, ${100-s.prozent} % dagegen</h2>${balken(s.prozent)}<p class="le">${s.dafuer} von ${s.stimmen_gesamt} Fragen stimmen dafür${vor!=null&&vor!==s.prozent?', davor waren es '+vor+' %':''}. Keine Gewinnchance und kein Rat zum Kauf.</p><div class="li"><details><summary style="grid-template-columns:minmax(0,1fr) 16px"><b>So wurde abgestimmt</b>${pfeil}</summary><div class="tx" style="padding-left:0">${D.stimmen.fragen.map(([f,t])=>{const v=s.stimmen[f],i=v==null?['nix','M7 12h.01M12 12h.01M17 12h.01']:I[v];return`<div class="st"><svg class="ic ${i[0]}" viewBox="0 0 24 24" role="img" aria-label="${v==null?'keine Stimme':v?'dafür':'dagegen'}"><path d="${i[1]}"/></svg><span${v==null?' class="le"':''}>${esc(t)}${v==null?' Enthaltung, Zahl fehlt oder ist zu alt.':''}</span></div>`}).join('')}</div></details></div>`;
+  }
   $('#kb').innerHTML=`<span class="sp"><i style="left:${lage(c)}%"></i></span><p><span>Jahrestief ${esc(preis(c.tief,c.einheit))}</span><span>Jahreshoch ${esc(preis(c.hoch,c.einheit))}</span></p>`;
   const li=(l,k,d)=>`<ul class="fw">${l.map(t=>`<li><svg class="ic ${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span>${esc(t)}</span></li>`).join('')}</ul>`;
   const frisch=Math.abs(tag(c.preisvom)-tag(c.stand))<=14*TG,z=(n,v)=>v?`<div><dt class="le">${n}</dt><dd class="tn">${esc(v)}</dd></div>`:'',g=Math.abs(c.gewinn),W={$:'$','€':'€',Yen:'Yen'}[c.einheit];

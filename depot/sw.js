@@ -1,7 +1,7 @@
 // Depot-News: mit Netz immer frisch, ohne Netz der zuletzt gespeicherte Stand. Gilt nur für den Ordner depot/.
 const C = 'depot-v1';
 const FILES = ['./', './manifest.json', './icon-180.png', './icon-192.png',
-  './news.json', './aktien.json', './kurse.json', './ausbrueche.json', './simulation.json'];
+  './news.json', './aktien.json', './stimmen.json', './kurse.json', './ausbrueche.json', './simulation.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 async function gespeichert(r) {
