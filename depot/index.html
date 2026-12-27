@@ -288,7 +288,7 @@ function heute(){
     $('#top').innerHTML=t.map(n=>zeile(n,n.aktie+', '+kurz(tag(n.datum))+' – '+art(n.wirkung))).join('')||'<p class="le" style="padding:12px 0">Gerade keine wichtigen Nachrichten.</p>';
   }
   $('#kl').innerHTML=werte().map(w=>{
-    const r=reihe(w),m=monat(r),vs=r.map(k=>k.v),lo=Math.min(...vs),hi=Math.max(...vs),t0=+r[0].t,l=r[r.length-1];
+    const g=reihe(w),m=monat(g),r=g.filter(k=>k.t>=m.a.t),vs=r.map(k=>k.v),lo=Math.min(...vs),hi=Math.max(...vs),t0=+r[0].t,l=r[r.length-1];
     const p=r.map((k,i)=>(i?'L':'M')+((k.t-t0)/(l.t-t0||1)*74).toFixed(1)+' '+(3+(hi-k.v)/(hi-lo||1)*28).toFixed(1)).join('');
     return `<a href="#aktie-${esc(w.id)}"><span><b>${esc(w.name)}</b><small class="tn">${esc(preis(l.v,w.einheit))} am ${esc(kurz(l.t))}</small></span><svg viewBox="0 0 74 34" preserveAspectRatio="none" aria-hidden="true"><path d="${p}" fill="none" stroke="#7185ff" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${veraend(m.p)}</a>`}).join('');
 }
