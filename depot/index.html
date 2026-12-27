@@ -16,7 +16,7 @@
 <title>Depot-News</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
 <style>
-/* Ablauf: Daten kommen aus news.json, ausbrueche.json, kurse.json und simulation.json. Diese Datei enthält nur die Darstellung. */
+/* Ablauf: Daten kommen aus news.json, ausbrueche.json, kurse.json, simulation.json und aktien.json. Diese Datei enthält nur die Darstellung. */
 :root{color-scheme:dark;--bg:#0b1433;--fl:#16224f;--li:#26356b;--ink:#f3f5ff;--le:#b4bfe6;--kurs:#7185ff;--gut:#27aeb3;--gemischt:#d9a514;--schlecht:#e9503a;--neutral:#7185ff;--gelb:#f7e463;--rand:20px;--dis:"Red Hat Display",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -54,7 +54,7 @@ header .w{display:flex;align-items:center;gap:6px;min-height:68px;padding-top:8p
 #tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;background:#101a40;border-top:1px solid var(--li);padding-bottom:env(safe-area-inset-bottom,0px);user-select:none;-webkit-user-select:none}
 #tabs div{display:flex;max-width:620px;margin:auto}
 #tabs a{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;color:var(--le);text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap;letter-spacing:-.01em}
-@media(max-width:380px){#tabs a{font-size:12px;letter-spacing:-.03em}}
+@media(max-width:380px){#tabs a{font-size:11px;letter-spacing:-.04em}#tabs svg{width:23px;height:23px}}
 #tabs svg{width:26px;height:26px}
 #tabs a[aria-current]{color:var(--gelb)}
 
@@ -79,6 +79,29 @@ header .w{display:flex;align-items:center;gap:6px;min-height:68px;padding-top:8p
 .ve{display:inline-block;border-radius:8px;padding:5px 0;width:78px;text-align:center;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 .ve.auf{background:#12666a}.ve.ab{background:#a93421}
 .zk{display:flex;justify-content:space-between;align-items:baseline}
+
+/* Aktien: Bereich zwischen Jahrestief und Jahreshoch */
+.gt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gt span{white-space:nowrap}
+.gi{font-size:15px;color:var(--le);margin-top:4px}
+.al a{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:14px;align-items:center;min-height:59px;border-bottom:1px solid var(--li);color:inherit;text-decoration:none}
+.al b{display:block;line-height:1.25}
+.al small{font-size:14px;color:var(--le)}
+.sp{position:relative;display:block;height:6px;border-radius:3px;background:#34458a}
+.sp i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);border:2px solid var(--bg)}
+#kb{margin-top:20px}
+#kb .sp{height:8px;margin:0 7px}
+#kb .sp i{width:18px;height:18px;margin:-9px 0 0 -9px}
+#kb p{display:flex;justify-content:space-between;font-size:14px;color:var(--le);margin-top:12px}
+.fw{list-style:none;margin:8px 0 0;padding:0}
+.fw li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:6px 0}
+.fw .ic{width:22px;height:22px;stroke-width:2.6}
+.fw .auf{color:var(--gut)}.fw .ab{color:var(--schlecht)}
+#kz{margin:8px 0 0}
+#kz div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--li)}
+#kz dd{margin:0;text-align:right;font-weight:700}
+#kq{margin-top:12px;font-size:14px;color:var(--le)}
+.fr{margin:0;padding-left:22px}.fr li{padding:4px 0}
 
 /* Hinweis: als App sichern */
 #app{background:var(--fl);border-radius:16px;padding:16px;margin-top:8px}
@@ -154,9 +177,20 @@ footer{font-size:13px;padding-top:30px;padding-bottom:20px}
   <div id="kv" class="tn"></div>
   <div id="kc"></div>
   <p id="km"></p>
-  <h2 id="knt" style="margin-top:18px">Nachrichten</h2>
+  <div id="kb" class="tn"></div>
+  <div id="kf"></div>
+  <h2 id="knt">Nachrichten</h2>
   <div class="li" id="kn"></div>
 </div></main>
+
+<main id="v-aktien" class="w" hidden>
+  <p class="le" style="margin-top:12px">Der Punkt zeigt, wo der Kurs zwischen Jahrestief (links) und Jahreshoch (rechts) steht. Antippen zeigt Dafür und Dagegen.</p>
+  <div id="ag"></div>
+  <div class="li" style="margin-top:22px;border-top:1px solid var(--li)" id="ax">
+    <details><summary style="grid-template-columns:minmax(0,1fr) 16px"><b>Fünf Fragen vor Kauf oder Verkauf</b><svg class="ic pf" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></summary><div class="tx" style="padding-left:0"><ol class="fr"><li>Kann ich jahrelang auf das Geld verzichten?</li><li>Wie viel meines Depots steckt danach in einer einzigen Aktie?</li><li>Verstehe ich, womit die Firma Geld verdient?</li><li>Was müsste passieren, damit ich meine Meinung ändere?</li><li>Entscheide ich nach Fakten, oder weil der Kurs gerade stark steigt oder fällt?</li></ol></div></details>
+    <details><summary style="grid-template-columns:minmax(0,1fr) 16px"><b>So wird eingeteilt</b><svg class="ic pf" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></summary><p class="tx" style="padding-left:0">Eine feste Regel teilt ein, kein Gefühl. Ruhiger: Die Firma macht Gewinn, zahlt Dividende, und zwischen Jahrestief und Jahreshoch liegen weniger als 50 %. Schwankt stärker: Gewinn und bis 120 %. Hohes Risiko: Verlust oder mehr als 120 %. Unter 5 $ gilt in den USA als Penny Stock, in Deutschland meist unter 1 €. Auch ruhigere Aktien können stark fallen.</p></details>
+  </div>
+</main>
 
 <main id="v-news" class="w" hidden>
   <div class="chips" id="nc" aria-label="Nach Aktie filtern"></div>
@@ -187,6 +221,7 @@ footer{font-size:13px;padding-top:30px;padding-bottom:20px}
 
 <nav id="tabs" aria-label="Ansichten"><div>
   <a href="#heute"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>Heute</a>
+  <a href="#aktien"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="17" r="2" fill="currentColor"/></svg>Aktien</a>
   <a href="#news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>News</a>
   <a href="#ausbrueche"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4M15.500 7.500L19 4l3.500 3.500"/></svg>Ausbrüche</a>
   <a href="#zeitmaschine"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2.500"/></svg>Time Maschine</a>
@@ -199,9 +234,9 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const ARTEN=['gut','gemischt','neutral','schlecht'],art=w=>ARTEN.includes(w)?w:'neutral';
 const FARBE={gut:'#27aeb3',gemischt:'#d9a514',neutral:'#7185ff',schlecht:'#e9503a'};
 const AKTIEN=['Anthropic','Pfizer','Metaplanet','Markt','Palantir','UiPath','StoneCo','Bayer','Evotec','SFC Energy','Daikin'];
-const TITEL={heute:'Depot-News',news:'News',ausbrueche:'Ausbrüche',zeitmaschine:'Time Maschine'};
-const D={news:null,ausbrueche:null,kurse:null,simulation:null},S={aktie:'',sim:'depot'},POS={};
-let geladen=0,offline=false,jetzt='';
+const TITEL={heute:'Depot-News',aktien:'Aktien',news:'News',ausbrueche:'Ausbrüche',zeitmaschine:'Time Maschine'};
+const D={news:null,aktien:null,ausbrueche:null,kurse:null,simulation:null},S={aktie:'',sim:'depot'},POS={};
+let geladen=0,offline=false,jetzt='',von='heute';
 const tag=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
 const TG=864e5,f0=new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}),f1=new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}),f2=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const kurz=d=>d.getDate()+'.'+(d.getMonth()+1)+'.',lang=d=>d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
@@ -218,6 +253,16 @@ const werte=()=>D.kurse?D.kurse.werte.filter(w=>w.anzeigen!==false):[];
 /* Ansicht aus der Adresse: #heute, #news, #ausbrueche, #zeitmaschine oder #aktie-pfizer */
 const sicht=()=>{const h=location.hash.slice(1);return h.startsWith('aktie-')?'aktie':TITEL[h]?h:'heute'};
 const wert=()=>werte().find(w=>'#aktie-'+w.id===location.hash);
+/* Kennzahlen aus aktien.json, bei Aktien mit Kursverlauf mit dem neuesten Schlusskurs */
+const checks=()=>(D.aktien?D.aktien.aktien:[]).map(c=>{
+  const w=D.kurse&&D.kurse.werte.find(x=>x.id===c.id);if(!w)return c;
+  const v=w.kurse.map(k=>k[1]),l=w.kurse[w.kurse.length-1],n=l[0]>=c.preisvom;
+  return{...c,preis:n?l[1]:c.preis,preisvom:n?l[0]:c.preisvom,tief:Math.min(c.tief,...v),hoch:Math.max(c.hoch,...v)}});
+const check=()=>checks().find(c=>'#aktie-'+c.id===location.hash);
+const lage=c=>Math.max(0,Math.min(100,(c.preis-c.tief)/(c.hoch-c.tief||1)*100));
+const PENNY={'$':5,'€':4.5,Yen:750};
+const gruppe=c=>{const s=c.hoch/c.tief-1;return c.preis<PENNY[c.einheit]?'penny':c.gewinn<0||s>1.2?'risiko':s<.5&&c.dividende?'ruhig':'mittel'};
+const GRUPPEN=[['ruhig','Ruhiger','Gewinn, Dividende und kleinere Schwankungen. Verluste sind trotzdem möglich.'],['mittel','Schwankt stärker','Gewinn, aber große Ausschläge in beide Richtungen.'],['risiko','Hohes Risiko','Verlust oder extreme Schwankungen.'],['penny','Penny Stocks, unter 5 $','']];
 
 /* Heute */
 function heute(){
@@ -232,9 +277,33 @@ function heute(){
     return `<a href="#aktie-${esc(w.id)}"><span><b>${esc(w.name)}</b><small class="tn">${esc(preis(l.v,w.einheit))} am ${esc(kurz(l.t))}</small></span><svg viewBox="0 0 74 34" preserveAspectRatio="none" aria-hidden="true"><path d="${p}" fill="none" stroke="#7185ff" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${veraend(m.p)}</a>`}).join('');
 }
 
+/* Aktien nach Risiko */
+function aktien(){
+  const a=checks().sort((x,y)=>x.hoch/x.tief-y.hoch/y.tief),p=D.aktien.penny;
+  $('#ag').innerHTML=GRUPPEN.map(([g,n,t])=>{const l=a.filter(c=>gruppe(c)===g);return l.length?`<div class="gt"><h2>${n}</h2></div><p class="gi">${g==='penny'?esc(p.text)+' '+link(p):t}</p><div class="al">${l.map(c=>`<a href="#aktie-${esc(c.id)}"><span><b>${esc(c.name)}</b><small class="tn">${esc(preis(c.preis,c.einheit))} am ${esc(kurz(tag(c.preisvom)))}</small></span><span class="sp" role="img" aria-label="${f0.format(lage(c))} % zwischen Jahrestief und Jahreshoch"><i style="left:${lage(c)}%"></i></span></a>`).join('')}</div>`:''}).join('');
+}
+
 /* Einzelne Aktie */
+function fakten(c){
+  $('#kb').innerHTML=$('#kf').innerHTML='';if(!c)return;
+  $('#kb').innerHTML=`<span class="sp"><i style="left:${lage(c)}%"></i></span><p><span>Jahrestief ${esc(preis(c.tief,c.einheit))}</span><span>Jahreshoch ${esc(preis(c.hoch,c.einheit))}</span></p>`;
+  const li=(l,k,d)=>`<ul class="fw">${l.map(t=>`<li><svg class="ic ${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span>${esc(t)}</span></li>`).join('')}</ul>`;
+  const frisch=Math.abs(tag(c.preisvom)-tag(c.stand))<=14*TG,z=(n,v)=>v?`<div><dt class="le">${n}</dt><dd class="tn">${esc(v)}</dd></div>`:'',g=Math.abs(c.gewinn),W={$:'$','€':'€',Yen:'Yen'}[c.einheit];
+  $('#kf').innerHTML=`<h2>Dafür spricht</h2>${li(c.dafuer,'auf','M12 5v14M5 12h14')}<h2>Dagegen spricht</h2>${li(c.dagegen,'ab','M5 12h14')}<h2>Zahlen</h2><dl id="kz">`+
+    z(c.gewinn<0?'Verlust in 12 Monaten':'Gewinn in 12 Monaten',g<1?f0.format(g*1000)+' Mio. '+W:f1.format(g)+' Mrd. '+W)+
+    z('KGV, erwartet',c.kgv_erwartet&&f1.format(c.kgv_erwartet))+z('Dividende',c.dividende?f1.format(c.dividende)+' %':'keine')+
+    z('Einteilung',(GRUPPEN.find(x=>x[0]===gruppe(c))||[])[1])+z('Nächster Termin',c.termin)+
+    z(`Meinung von ${c.analysten} Analysten`,c.analysten&&c.urteil)+z('Ihr mittleres Kursziel',c.ziel&&preis(c.ziel,c.einheit)+(frisch?' ('+pz((c.ziel/c.preis-1)*100)+')':''))+
+    `</dl><p id="kq">Kennzahlen vom ${esc(kurz(tag(c.stand)))}, Analysten irren sich oft. ${link(c)}</p>`;
+}
 function aktie(){
-  const w=wert();if(!w)return;
+  const w=wert(),ck=check();fakten(ck);
+  $('#kc').hidden=$('#km').hidden=!w;
+  if(!w){
+    $('#kp').textContent=preis(ck.preis,ck.einheit);$('#kv').innerHTML=`<span class="le">Schlusskurs vom ${esc(kurz(tag(ck.preisvom)))}</span>`;
+    const n=(D.news?D.news.meldungen:[]).filter(n=>n.aktie===ck.name);
+    $('#knt').textContent='Nachrichten';$('#kn').innerHTML=n.map(n=>zeile(n,lang(tag(n.datum))+' – '+art(n.wirkung))).join('')||'<p class="le" style="padding:12px 0">Gerade keine Nachrichten.</p>';return;
+  }
   const r=reihe(w),c=$('#kc'),W=c.clientWidth||350,H=W>600?300:240,u=26,re=4,l=r[r.length-1],m=monat(r);
   const news=(D.news?D.news.meldungen:[]).filter(n=>n.aktie===(w.id==='nasdaq'||w.id==='welt'?'Markt':w.name));
   const zeig=(k,n)=>{
@@ -269,7 +338,7 @@ function aktie(){
 /* News */
 function news(){
   const zahl=a=>D.news.meldungen.filter(n=>n.aktie===a).length,x=$('#nc').scrollLeft;
-  $('#nc').innerHTML=`<button data-a="" aria-pressed="${!S.aktie}">Alle</button>`+AKTIEN.filter(zahl).map(a=>`<button data-a="${esc(a)}" aria-pressed="${S.aktie===a}">${esc(a)}</button>`).join('');
+  $('#nc').innerHTML=`<button data-a="" aria-pressed="${!S.aktie}">Alle</button>`+[...new Set([...AKTIEN,...checks().map(c=>c.name)])].filter(zahl).map(a=>`<button data-a="${esc(a)}" aria-pressed="${S.aktie===a}">${esc(a)}</button>`).join('');
   $('#nc').scrollLeft=x;
   const tage={};D.news.meldungen.filter(n=>!S.aktie||n.aktie===S.aktie).forEach(n=>(tage[n.datum]=tage[n.datum]||[]).push(n));
   $('#liste').innerHTML=Object.keys(tage).sort().reverse().map(d=>`<h2 class="tag">${esc(lang(tag(d)))}</h2><div class="li">${tage[d].map(n=>zeile(n,n.aktie+' – '+art(n.wirkung))).join('')}</div>`).join('')||'<p class="le" style="padding:24px 0">Gerade keine Nachrichten.</p>';
@@ -304,27 +373,28 @@ function zeit(spiel){
 }
 
 function kopf(){
-  const v=sicht(),w=v==='aktie'&&wert(),st=$('#stand'),d={heute:D.news,news:D.news,aktie:D.kurse,ausbrueche:D.ausbrueche,zeitmaschine:D.simulation}[v];
-  $('#titel h1').textContent=w?w.name:TITEL[v]||'Aktie';$('#zur').hidden=v!=='aktie';
+  const v=sicht(),w=v==='aktie'&&(wert()||check()),st=$('#stand'),d={heute:D.news,news:D.news,aktien:D.aktien,aktie:D.kurse,ausbrueche:D.ausbrueche,zeitmaschine:D.simulation}[v];
+  $('#titel h1').textContent=w?w.name:TITEL[v]||'Aktie';$('#zur').hidden=v!=='aktie';$('#zur').href='#'+von;
   if(!d)return;
-  const t=new Date(d.lauf),h=(Date.now()-t)/36e5,z=v==='zeitmaschine'?100:30,wann=t.toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+  const t=new Date(d.lauf),h=(Date.now()-t)/36e5,z=v==='zeitmaschine'?100:v==='aktien'?200:30,wann=t.toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
   const alt=v!=='aktie'&&h>z;st.classList.toggle('alt',alt||offline);
-  st.textContent=offline?'Offline, Stand '+wann:w?'Schlusskurs vom '+kurz(tag(w.kurse[w.kurse.length-1][0])):alt?'Kein neuer Lauf seit '+wann:'Stand '+wann;
+  st.textContent=offline?'Offline, Stand '+wann:w?(w.kurse?'Schlusskurs vom '+kurz(tag(w.kurse[w.kurse.length-1][0])):'Dafür, Dagegen und Zahlen'):alt?'Kein neuer Lauf seit '+wann:'Stand '+wann;
 }
 function zeichne(spiel){
   const v=sicht();
   if(v==='heute')heute();
-  if(v==='aktie'&&D.kurse){if(wert())aktie();else location.replace('#heute')}
+  if(v==='aktien'&&D.aktien)aktien();
+  if(v==='aktie'&&D.kurse&&D.aktien){if(wert()||check())aktie();else location.replace('#heute')}
   if(v==='news'&&D.news)news();
   if(v==='ausbrueche'&&D.ausbrueche)ausb();
   if(v==='zeitmaschine'&&D.simulation)zeit(spiel);
   kopf();
 }
 function wechsel(){
-  const v=sicht(),vor=jetzt;jetzt=v;
+  const v=sicht(),vor=jetzt;jetzt=v;if(v!=='aktie')von=v;
   $$('main').forEach(m=>m.hidden=m.id!=='v-'+v);
-  $$('#tabs a').forEach(a=>a.hash==='#'+(v==='aktie'?'heute':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  zeichne(true);scrollTo(0,vor==='aktie'&&v==='heute'?POS.heute||0:0);
+  $$('#tabs a').forEach(a=>a.hash==='#'+(v==='aktie'?von:v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  zeichne(true);scrollTo(0,vor==='aktie'&&(v==='heute'||v==='aktien')?POS[v]||0:0);
 }
 async function lade(){
   geladen=Date.now();$('#neu').classList.add('an');offline=false;

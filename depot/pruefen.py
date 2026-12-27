@@ -19,6 +19,8 @@ def text(n, x, felder):
     for v in x.values():
         if isinstance(v, str) and PRIVAT.search(v): F.append(f"{n}: persönliche Angabe in {v!r}")
     if not str(x.get("url", "")).startswith("https://"): F.append(f"{n}: url muss mit https:// beginnen")
+ak = lade("aktien.json"); zeit("aktien.json", ak)
+AKTIEN += [x.get("name") for x in ak.get("aktien", [])]
 n = lade("news.json"); zeit("news.json", n)
 for m in n.get("meldungen", []):
     text("news.json", m, ["datum", "aktie", "titel", "warum", "wirkung", "quelle", "url"]); tag("news.json", m.get("datum"))
@@ -39,6 +41,22 @@ for w in k.get("werte", []):
     for x, y in zip(r, r[1:]):
         if not (isinstance(y[1], (int, float)) and y[1] > 0): F.append(f"kurse.json: {w.get('id')} {y}")
         elif abs(y[1] / x[1] - 1) > .45: F.append(f"kurse.json: {w.get('id')} springt am {y[0]} um {y[1] / x[1] - 1:+.0%}, bitte Kurs prüfen")
+text("aktien.json", ak.get("penny", {}), ["text", "quelle", "url"])
+if len({x.get("id") for x in ak.get("aktien", [])}) != len(ak.get("aktien", [])): F.append("aktien.json: eine id kommt doppelt vor")
+for x in ak.get("aktien", []):
+    text("aktien.json", x, ["id", "name", "einheit", "quelle", "url"]); wer = f"aktien.json: {x.get('id')}"
+    if not re.fullmatch(r"[a-z0-9-]+", str(x.get("id"))): F.append(f"{wer}: id nur aus a-z, 0-9 und -")
+    if x.get("einheit") not in ("$", "€", "Yen"): F.append(f"{wer}: Einheit {x.get('einheit')!r}")
+    for f in ("preisvom", "stand"): tag(wer, x.get(f))
+    if not all(isinstance(x.get(f), (int, float)) for f in ("preis", "tief", "hoch", "gewinn")): F.append(f"{wer}: preis, tief, hoch und gewinn müssen Zahlen sein")
+    elif not 0 < x["tief"] * .97 <= x["preis"] <= x["hoch"] * 1.03: F.append(f"{wer}: Preis liegt nicht zwischen Tief und Hoch")
+    for f in ("kgv", "kgv_erwartet", "dividende", "analysten", "ziel"):
+        if f in x and not isinstance(x[f], (int, float)): F.append(f"{wer}: {f} muss eine Zahl sein")
+    if x.get("urteil", "halten") not in ("stark kaufen", "kaufen", "halten", "verkaufen", "stark verkaufen"): F.append(f"{wer}: Urteil {x['urteil']!r}")
+    for f in ("dafuer", "dagegen"):
+        l = x.get(f)
+        if not (isinstance(l, list) and 1 <= len(l) <= 3 and all(isinstance(t, str) and 0 < len(t) <= 130 for t in l)): F.append(f"{wer}: {f} braucht 1 bis 3 kurze Sätze")
+        elif any(PRIVAT.search(t) for t in l): F.append(f"{wer}: persönliche Angabe in {f}")
 s = lade("simulation.json"); zeit("simulation.json", s)
 if "gewichte" in json.dumps(s): F.append("simulation.json: Gewichte gehören nicht in die öffentliche Seite")
 for w in s.get("werte", []):

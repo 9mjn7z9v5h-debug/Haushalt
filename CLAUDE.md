@@ -25,6 +25,8 @@ Eigene, von der Haushalts-App getrennte Seite: https://9mjn7z9v5h-debug.github.i
 - **Chart Screener:** `ausbrueche.json`
 - **Time Maschine:** `kurse.json` und `simulation.json` (über `python3 depot/simulation.py '<Gewichte>'`)
 
+Dazu kommt `aktien.json` mit Kennzahlen, Dafür und Dagegen je Aktie (über `python3 depot/eintragen.py aktien`). Dort stehen nur Fakten und Meinungen von Analysten, keine eigene Kauf- oder Verkaufsempfehlung.
+
 Regeln:
 
 1. **Das Repo ist öffentlich.** Nie Beträge, Anteile, Stückzahlen, Kaufkurse oder Namen eintragen, auch nicht in Commit-Texten. Die Gewichte für die Simulation stehen nur in der geplanten Aufgabe.
