@@ -1,5 +1,5 @@
 {
-  "lauf": "2026-12-29T11:51:46+01:00",
+  "lauf": "2026-12-29T13:52:17+01:00",
   "meldungen": [
     {"datum": "2026-12-29", "aktie": "Markt", "titel": "US-Börsen machen Verluste fast wett, Asien steigt (Zwischenstand)", "warum": "Dow und S&P 500 schlossen am Montag fast unverändert, der Nasdaq verlor 0,4 %. In Asien lagen am Morgen der Nikkei 0,9 % und der Kospi 1,6 % im Plus, Tech-Werte führen. Die strengeren US-Regeln für Chip-Exporte nach China bleiben laut Bericht eine Belastung.", "wirkung": "gemischt", "quelle": "CNBC TV18 bei TradingView", "url": "https://www.tradingview.com/news/cnbctv:70aeb7017094b:0/"},
     {"datum": "2026-12-28", "aktie": "Nvidia", "titel": "Singapur klagt früheren Nvidia-Kunden Megaspeed an", "warum": "Der Vorwurf: Server mit Nvidia-Chips für fast 162 Mio. $ sollen illegal weitergegeben worden sein, zudem wird wegen Chips für China ermittelt. Die Aktie reagierte am Dienstag vorbörslich kaum (Zwischenstand -0,06 % auf 141,77 $).", "wirkung": "schlecht", "quelle": "Benzinga", "url": "https://www.benzinga.com/markets/tech/26/12/64471394/nvidia-can-survive-jensen-huang-scandal-but-customers-google-and-amazon-building-custom-chips-pose-a-bigger-threat-says-dan-niles"},
