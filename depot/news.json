@@ -1,5 +1,5 @@
 {
-  "lauf": "2026-12-30T17:51:52+01:00",
+  "lauf": "2026-12-30T19:51:23+01:00",
   "meldungen": [
     {"datum": "2026-12-30", "aktie": "Markt", "titel": "DAX beendet 2026 bei 26.585 Punkten: plus 8,6 % im Jahr", "warum": "Am letzten, verkürzten Handelstag kamen 0,35 % dazu, der achte Gewinntag in Folge. Bis zum Rekord von gut 27.000 Punkten aus dem November fehlt nur wenig. SAP war mit +1,2 % der stärkste Wert, Bayer zählt zu den größten Gewinnern des Jahres.", "wirkung": "gut", "quelle": "finanzen.ch", "url": "https://www.finanzen.ch/nachrichten/aktien/aktien-frankfurt-schluss-jahresendrally-bringt-dax-dem-rekordhoch-nah-1036856390"},
     {"datum": "2026-12-30", "aktie": "Palantir", "titel": "Neues Rekordhoch im Handel, zuletzt 212,37 $ (Zwischenstand)", "warum": "Stand 17:40 Uhr, nicht der Schlusskurs: +1,8 %. Laut Bericht rückt nach dem Datendiebstahl bei Google die IT-Sicherheit in den Blick, davon profitiert auch Palantir.", "wirkung": "gut", "quelle": "Benzinga", "url": "https://www.benzinga.com/trading-ideas/movers/26/12/64509253/palantir-technologies-stock-hits-new-record-high-on-wednesday"},
