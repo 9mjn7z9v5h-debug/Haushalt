@@ -1,5 +1,5 @@
 {
-  "lauf": "2026-12-31T13:19:46+01:00",
+  "lauf": "2026-12-31T19:19:34+01:00",
   "fragen": [["gewinn", "Macht die Firma Gewinn?"], ["umsatz", "Wächst der Umsatz?"], ["gewinnplus", "Wächst der Gewinn?"], ["kgv", "Liegt das erwartete KGV unter 25?"], ["dividende", "Gibt es mindestens 1 % Dividende?"], ["schwankung", "Liegen Jahrestief und Jahreshoch weniger als 60 % auseinander?"], ["trend", "Steht der Kurs in der oberen Hälfte des Jahres?"], ["analysten", "Raten die Analysten im Schnitt zum Kauf?"], ["ziel", "Liegt ihr Kursziel mindestens 10 % über dem Kurs?"], ["news", "Gab es in 30 Tagen mehr gute als schlechte News?"]],
   "aktien": [
     {"id": "pfizer", "prozent": 78, "dafuer": 7, "stimmen_gesamt": 9, "stimmen": {"gewinn": 1, "umsatz": 1, "gewinnplus": 0, "kgv": 1, "dividende": 1, "schwankung": 1, "trend": 0, "analysten": 1, "ziel": null, "news": 1}, "verlauf": [["2026-12-27", 78], ["2026-12-28", 78], ["2026-12-29", 78], ["2026-12-30", 78], ["2026-12-31", 78]]},
